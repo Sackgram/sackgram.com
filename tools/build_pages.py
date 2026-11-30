@@ -364,7 +364,7 @@ def write_page(lang, page, title, description, current, main_html, hero='', head
          '    <meta name="viewport" content="width=device-width, initial-scale=1">\n'
          f'    <title>{title}</title>\n'
          f'    <meta name="description" content="{html.escape(description)}">\n'
-         '    <meta name="theme-color" content="#3BC3DE">\n'
+         '    <meta name="theme-color" content="#FFA6CA">\n'
          f'    <link rel="stylesheet" href="{rel(d, "")}style.css">\n'
          + alternates(page) +
          '  </head>\n  <body>\n'
@@ -392,7 +392,7 @@ def build_home(lang):
     # ADDED 2026-10-09 (Eric): the download block sits beside the title and
     # description on every language's home, in the same place.
     hero = ('    <div class="hero">\n      <div class="wrap hero-row">\n'
-            f'        <div class="hero-text">\n        <h1>{d["hero_h1"]}</h1>\n        <p>{d["hero_p"]}</p>\n        </div>\n'
+            f'        <div class="hero-text">\n        <h1>{d["hero_h1"].replace("SACKGRAM", "SACK<span class=\"gram\">GRAM</span>", 1)}</h1>\n        <p>{d["hero_p"]}</p>\n        </div>\n'
             + get_app_block(lang, page_path(lang, ''), PLAY_URL) +
             '      </div>\n    </div>\n')
     body = d['body_html']

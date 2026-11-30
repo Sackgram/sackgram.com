@@ -508,7 +508,10 @@ section existed.
 
 ## Colours
 
-Brand cyan `#3BC3DE`, matching the app icon. It measures 2.09:1 against white,
-so it is **never** used for text on a light background — only as a filled
-block (dark text on it measures 7.07:1) or as a rule. Links use `#0B6B7C`
-(6.16:1). Do not "fix" the links to brand cyan; that would fail contrast.
+Brand pink `#FFA6CA`, the app's Pink theme (Eric, 2026-11-30 — it was cyan
+`#3BC3DE` until then). It measures 1.82:1 against white, so it is **never**
+used for text on a light background — only as a filled block (the Pink
+theme's ink `#64112D` on it measures 6.96:1) or as a rule. The wordmark is
+two-tone: SACK in ink, GRAM in `#C2185B` on white (5.87:1) and in `#0B6B7C`
+on the pink hero (3.39:1, large bold text only). Links use `#0B6B7C`
+(6.16:1). Do not "fix" the links to brand pink; that would fail contrast.

@@ -1,13 +1,21 @@
 /* Sackgram Labs, Inc. — sackgram.com
    Hand-written CSS, no build step, no external requests. Every colour below
    was checked for WCAG contrast rather than picked by eye:
-     brand #3BC3DE on white is only 2.09:1, so it is NEVER used for text on a
-     light background — only as a filled block (dark text on it measures
-     7.07:1) or as a rule/accent. Links use #0B6B7C (6.16:1 on white). */
+     brand #FFA6CA (the app's Pink theme) on white is only 1.82:1, so it is
+     NEVER used for text on a light background — only as a filled block (the
+     Pink theme's ink #64112D on it measures 6.96:1) or as a rule/accent.
+     Links use #0B6B7C (6.16:1 on white).
+   CHANGED 2026-11-30 (Eric): brand colour from Maldives Blue #3BC3DE to the
+   app's Pink theme, so the site stops reading as a look-alike of other
+   blue messengers. The wordmark is two-tone: SACK in ink, GRAM in #C2185B
+   on white (5.87:1); in the hero GRAM is #0B6B7C on pink (3.39:1, large
+   bold text only, which needs 3:1). */
 
 :root {
-  --brand: #3BC3DE;
-  --brand-ink: #0A2C33;   /* text on a brand-filled block, 7.07:1 */
+  --brand: #FFA6CA;
+  --brand-ink: #64112D;   /* text on a brand-filled block, 6.96:1 */
+  --gram: #C2185B;        /* GRAM of the wordmark on white, 5.87:1 */
+  --video-bg: #0A2C33;    /* letterbox behind the intro videos */
   --link: #0B6B7C;        /* 6.16:1 on white */
   --ink: #111418;         /* 18.47:1 */
   --muted: #4A5560;       /* 7.61:1 */
@@ -44,7 +52,8 @@ a:hover { text-decoration: none; }
   font-weight: 800; letter-spacing: 0.14em; font-size: 1.05rem;
   color: var(--ink); text-decoration: none; margin-inline-end: auto;
 }
-.brand span { color: var(--link); }
+.brand span { color: var(--gram); }
+.hero h1 .gram { color: var(--link); }
 nav ul { display: flex; flex-wrap: wrap; gap: 1.1rem; list-style: none; margin: 0; padding: 0; }
 nav a { font-size: 0.95rem; text-decoration: none; }
 nav a:hover, nav a[aria-current="page"] { text-decoration: underline; }
@@ -158,7 +167,7 @@ strong { font-weight: 650; }
 .card p:last-child, .card ul:last-child { margin-bottom: 0; }
 
 /* The /i/ page's Open in Sackgram button (2026-09-30). Brand fill with
-   --brand-ink text, the same 7.07:1 pairing the hero uses; 48px tall so it is
+   --brand-ink text, the same 6.96:1 pairing the hero uses; 48px tall so it is
    a comfortable tap target on a phone. */
 .open-app {
   display: inline-block;
@@ -192,7 +201,7 @@ dt { font-weight: 650; margin-top: 1rem; }
 dd { margin: 0.2rem 0 0; color: var(--muted); }
 
 /* The home page's language link, inside the brand-filled hero: same
-   --brand-ink text as the hero (7.07:1), underlined so it reads as a link. */
+   --brand-ink text as the hero (6.96:1), underlined so it reads as a link. */
 
 /* Tables in the Privacy Policy (the processors list). Scrolls sideways on a
    narrow phone rather than squeezing three columns. */
@@ -229,7 +238,7 @@ h4 { margin: 1.3rem 0 0.4rem; font-size: 1rem; }
   max-width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
-  background: var(--brand-ink);
+  background: var(--video-bg);
   border-radius: 10px;
 }
 .intro-video figcaption { margin-top: 0.7rem; font-size: 0.95rem; color: var(--muted); }

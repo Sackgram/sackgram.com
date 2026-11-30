@@ -408,8 +408,9 @@ def build_home(lang):
 # no third-party request and no tracking cookie). English audio with English
 # captions; the other thirteen say so in one line. No autoplay; preload
 # "metadata" fetches only the header until the reader presses play.
-# ⚠ video_notice says "coming December 2026": take that sentence out when
-# 1.0.5 ships (Sackgram-app docs/release/1.0.5-checklist.md).
+# video_notice (optional) is a line under the video. Its "coming December
+# 2026" sentence was taken out 2026-11-30 when 1.0.5 shipped; with no
+# video_notice the line is left out.
 VIDEO_DIR = 'assets/video/'
 
 
@@ -424,7 +425,7 @@ def intro_video(lang, d):
             f'            <track kind="captions" src="{v}everplace-intro.en.vtt" srclang="en" label="English">\n'
             '          </video>\n'
             '          <figcaption>\n' + note +
-            f'          <p>{esc(d["video_notice"])}</p>\n'
+            (f'          <p>{esc(d["video_notice"])}</p>\n' if d.get('video_notice') else '') +
             '          </figcaption>\n'
             '        </figure>\n\n')
 

@@ -423,7 +423,29 @@ VIDEO_DIR = 'assets/video/'
 # A third card (the 1.0.5 Everplace flow short) is added when it is published.
 YOUTUBE_CHANNEL = 'https://www.youtube.com/@SACKGRAM'
 SHORTS = [('number', 'https://www.youtube.com/shorts/kEthEoRATiw'),
-          ('scam', 'https://www.youtube.com/shorts/30nUT9weloU')]
+          ('scam', 'https://www.youtube.com/shorts/30nUT9weloU'),
+          ('club', 'https://www.youtube.com/shorts/z1oazZ3jeto'),
+          ('voice', 'https://www.youtube.com/shorts/Ibu2urjRuF8'),
+          ('chain', 'https://www.youtube.com/shorts/BawRICaCQnc')]
+# Five cards (Eric, 2026-11-30): one row of five on a wide screen, a sideways
+# scrolling row on a phone. Chain evaporation is not shipped, so its caption
+# says "coming 2027, patent pending" in every language.
+SHORTS_MORE = {
+    'en': ('Start a club. Share one link. Everyone\'s in.', 'A few seconds of your voice can be enough to clone it.', 'Chain evaporation — coming 2027, patent pending'),
+    'ko': ('모임을 만들고, 링크 하나로 모두 함께.', '몇 초의 목소리만으로도 복제될 수 있습니다.', '연쇄 증발 — 2027년 예정, 특허 출원 중'),
+    'de': ('Gruppe gründen, einen Link teilen – alle sind dabei.', 'Schon wenige Sekunden Ihrer Stimme können zum Klonen reichen.', 'Ketten-Verdampfung — kommt 2027, Patent angemeldet'),
+    'es': ('Cree un club. Comparta un enlace. Todos dentro.', 'Unos segundos de su voz pueden bastar para clonarla.', 'Evaporación en cadena — llega en 2027, patente en trámite'),
+    'fr': ('Créez un club. Partagez un lien. Tout le monde est là.', 'Quelques secondes de votre voix peuvent suffire à la cloner.', 'Évaporation en chaîne — en 2027, brevet en cours'),
+    'id': ('Buat klub. Bagikan satu tautan. Semua ikut.', 'Beberapa detik suara Anda bisa cukup untuk mengkloningnya.', 'Penguapan berantai — hadir 2027, paten sedang diajukan'),
+    'it': ('Crei un club. Condivida un link. Tutti dentro.', 'Pochi secondi della sua voce possono bastare per clonarla.', 'Evaporazione a catena — in arrivo nel 2027, brevetto in corso'),
+    'ja': ('クラブを作って、リンクひとつで全員参加。', '数秒の声だけでも、声は複製されることがあります。', '連鎖蒸発 — 2027年予定、特許出願中'),
+    'pt': ('Crie um clube. Compartilhe um link. Todos dentro.', 'Alguns segundos da sua voz podem bastar para cloná-la.', 'Evaporação em cadeia — chega em 2027, patente pendente'),
+    'ru': ('Создайте клуб. Одна ссылка — и все внутри.', 'Нескольких секунд вашего голоса может хватить, чтобы его клонировать.', 'Цепное испарение — в 2027 году, патент заявлен'),
+    'th': ('สร้างคลับ แชร์ลิงก์เดียว ทุกคนเข้าร่วม', 'เสียงของคุณเพียงไม่กี่วินาทีก็อาจพอให้ถูกโคลนได้', 'การระเหยแบบลูกโซ่ — มาในปี 2027 อยู่ระหว่างยื่นจดสิทธิบัตร'),
+    'vi': ('Lập câu lạc bộ. Chia sẻ một liên kết. Mọi người cùng vào.', 'Chỉ vài giây giọng nói cũng có thể đủ để bị nhân bản.', 'Bốc hơi dây chuyền — ra mắt 2027, đang đăng ký sáng chế'),
+    'zh': ('建个俱乐部，分享一个链接，大家都进来。', '短短几秒的声音就可能足以被克隆。', '连锁蒸发 — 2027 年推出，专利申请中'),
+    'ar': ('أنشئ ناديًا. شارك رابطًا واحدًا. والجميع معك.', 'قد تكفي ثوانٍ قليلة من صوتك لاستنساخه.', 'التبخّر المتسلسل — قادم في 2027، براءة اختراع قيد الطلب'),
+}
 SHORTS_T = {
     'en': ('Short videos', 'Someone asks for your number. Do this instead.', 'Scammers pretend to be someone you trust.', 'More on our YouTube channel', 'Videos open on YouTube.'),
     'ko': ('짧은 영상', '누가 전화번호를 물으면, 이렇게 하세요.', '사기범은 믿을 만한 사람인 척합니다.', 'YouTube 채널에서 더 보기', '영상은 YouTube에서 열립니다.'),
@@ -448,7 +470,7 @@ def shorts_strip(lang):
     cards = ''.join(
         f'            <li><a href="{url}" rel="noopener"><img src="{base}{key}.jpg" width="360" height="640" loading="lazy" alt="">'
         f'<span>{esc(title)}</span></a></li>\n'
-        for (key, url), title in zip(SHORTS, (t1, t2)))
+        for (key, url), title in zip(SHORTS, (t1, t2) + SHORTS_MORE[lang]))
     return ('        <section class="shorts" aria-labelledby="shorts-h">\n'
             f'          <h2 id="shorts-h">{esc(h)}</h2>\n'
             '          <ul>\n' + cards + '          </ul>\n'

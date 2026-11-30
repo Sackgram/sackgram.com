@@ -246,8 +246,13 @@ h4 { margin: 1.3rem 0 0.4rem; font-size: 1rem; }
 .intro-video .video-lang { font-size: 0.85rem; }
 /* ADDED 2026-11-30: YouTube shorts as local thumbnails + links (no embed). */
 .shorts { margin: 0 0 2.25rem; }
-.shorts ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 1rem; }
+.shorts ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.9rem; }
+@media (max-width: 40rem) {
+  /* phone: one sideways-scrolling row instead of a broken 2-2-1 grid */
+  .shorts ul { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 42%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 0.4rem; }
+  .shorts li { scroll-snap-align: start; }
+}
 .shorts li a { display: block; text-decoration: none; color: inherit; }
 .shorts img { display: block; width: 100%; height: auto; border-radius: 10px; }
-.shorts li span { display: block; margin-top: 0.45rem; font-size: 0.95rem; line-height: 1.35; }
+.shorts li span { display: block; margin-top: 0.45rem; font-size: 0.88rem; line-height: 1.35; }
 .shorts > p { margin: 0.9rem 0 0; font-size: 0.95rem; color: var(--muted); }

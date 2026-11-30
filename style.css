@@ -72,7 +72,7 @@ nav a[aria-current="page"] { font-weight: 600; }
 /* ---------- hero ---------- */
 .hero { background: var(--brand); color: var(--brand-ink); padding: 3.25rem 0; }
 .hero h1 { margin: 0 0 0.75rem; font-size: clamp(1.9rem, 6vw, 2.6rem); line-height: 1.2; }
-.hero p { margin: 0; font-size: clamp(1.05rem, 3.2vw, 1.2rem); max-width: 34rem; }
+.hero p { margin: 0 0 0.85rem; font-size: clamp(1.05rem, 3.2vw, 1.2rem); max-width: 34rem; }
 
 /* ---------- get the app (2026-10-09) ---------- */
 /* Beside the title on a computer; under it on a phone. On a phone the QR code

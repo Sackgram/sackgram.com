@@ -340,7 +340,8 @@ def footer(cur_dir, lang):
     lis = '\n'.join(f'          <li><a href="{rel(cur_dir, d)}">{t}</a></li>' for t, d in links)
     return ('    <footer class="site-footer">\n      <div class="wrap">\n        <ul>\n' + lis + '\n        </ul>\n'
             '        <p>&copy; 2026 Sackgram Labs, Inc. All rights reserved.<br>\n'
-            f'        {tl["contact"]}: <a href="mailto:info@sackgram.com">info@sackgram.com</a></p>\n'
+            f'        {tl["contact"]}: <a href="mailto:info@sackgram.com">info@sackgram.com</a> · '
+            '<a href="https://www.youtube.com/@SACKGRAM" rel="noopener">YouTube</a></p>\n'
             '      </div>\n    </footer>\n')
 
 
@@ -399,7 +400,7 @@ def build_home(lang):
     if lang == 'en':
         # The English home sits at the root; the translations one level down.
         body = body.replace('href="../', 'href="')
-    main = HOME_NOTE.format(lang=lang) + intro_video(lang, d) + '        ' + body.strip() + '\n'
+    main = HOME_NOTE.format(lang=lang) + intro_video(lang, d) + shorts_strip(lang) + '        ' + body.strip() + '\n'
     write_page(lang, '', d['title'], d['description'], 'home', main, hero)
 
 
@@ -412,6 +413,47 @@ def build_home(lang):
 # 2026" sentence was taken out 2026-11-30 when 1.0.5 shipped; with no
 # video_notice the line is left out.
 VIDEO_DIR = 'assets/video/'
+
+
+# ADDED 2026-11-30 (Eric): short videos from the SACKGRAM YouTube channel under
+# the intro video, and the channel in every footer. Each card is a local
+# thumbnail plus a plain link, never an embedded player: an embed would let
+# YouTube set cookies and log the visit before anyone presses play, and this
+# site loads nothing from third parties (same reason as the intro video).
+# A third card (the 1.0.5 Everplace flow short) is added when it is published.
+YOUTUBE_CHANNEL = 'https://www.youtube.com/@SACKGRAM'
+SHORTS = [('number', 'https://www.youtube.com/shorts/kEthEoRATiw'),
+          ('scam', 'https://www.youtube.com/shorts/30nUT9weloU')]
+SHORTS_T = {
+    'en': ('Short videos', 'Someone asks for your number. Do this instead.', 'Scammers pretend to be someone you trust.', 'More on our YouTube channel', 'Videos open on YouTube.'),
+    'ko': ('짧은 영상', '누가 전화번호를 물으면, 이렇게 하세요.', '사기범은 믿을 만한 사람인 척합니다.', 'YouTube 채널에서 더 보기', '영상은 YouTube에서 열립니다.'),
+    'de': ('Kurze Videos', 'Jemand fragt nach Ihrer Nummer? Machen Sie es so.', 'Betrüger geben sich als jemand aus, dem Sie vertrauen.', 'Mehr auf unserem YouTube-Kanal', 'Die Videos öffnen sich auf YouTube.'),
+    'es': ('Videos cortos', '¿Le piden su número? Haga esto.', 'Los estafadores se hacen pasar por alguien de confianza.', 'Más en nuestro canal de YouTube', 'Los videos se abren en YouTube.'),
+    'fr': ('Courtes vidéos', 'On vous demande votre numéro ? Faites plutôt ceci.', 'Les escrocs se font passer pour quelqu\'un de confiance.', 'Plus sur notre chaîne YouTube', 'Les vidéos s\'ouvrent sur YouTube.'),
+    'id': ('Video pendek', 'Ada yang minta nomor Anda? Lakukan ini.', 'Penipu berpura-pura menjadi orang yang Anda percaya.', 'Lihat lainnya di kanal YouTube kami', 'Video dibuka di YouTube.'),
+    'it': ('Video brevi', 'Qualcuno le chiede il numero? Faccia così.', 'I truffatori si fingono qualcuno di cui si fida.', 'Altro sul nostro canale YouTube', 'I video si aprono su YouTube.'),
+    'ja': ('ショート動画', '電話番号を聞かれたら、こうしましょう。', '詐欺師は信頼できる人になりすまします。', 'YouTube チャンネルでもっと見る', '動画は YouTube で開きます。'),
+    'pt': ('Vídeos curtos', 'Pediram seu número? Faça isto.', 'Golpistas fingem ser alguém de confiança.', 'Mais no nosso canal do YouTube', 'Os vídeos abrem no YouTube.'),
+    'ru': ('Короткие видео', 'У вас просят номер? Сделайте так.', 'Мошенники выдают себя за тех, кому вы доверяете.', 'Больше на нашем YouTube-канале', 'Видео открываются на YouTube.'),
+    'th': ('วิดีโอสั้น', 'มีคนขอเบอร์โทรของคุณ? ทำแบบนี้แทน', 'มิจฉาชีพแอบอ้างเป็นคนที่คุณไว้ใจ', 'ดูเพิ่มเติมในช่อง YouTube ของเรา', 'วิดีโอจะเปิดบน YouTube'),
+    'vi': ('Video ngắn', 'Có người xin số điện thoại của bạn? Hãy làm thế này.', 'Kẻ lừa đảo giả làm người bạn tin tưởng.', 'Xem thêm trên kênh YouTube của chúng tôi', 'Video sẽ mở trên YouTube.'),
+    'zh': ('短视频', '有人问你要电话号码？这样做。', '骗子会冒充你信任的人。', '在我们的 YouTube 频道观看更多', '视频将在 YouTube 打开。'),
+    'ar': ('مقاطع قصيرة', 'هل طلب أحدهم رقمك؟ افعل هذا بدلًا من ذلك.', 'يتظاهر المحتالون بأنهم أشخاص تثق بهم.', 'المزيد على قناتنا في YouTube', 'تُفتح المقاطع على YouTube.'),
+}
+
+
+def shorts_strip(lang):
+    h, t1, t2, more, note = SHORTS_T[lang]
+    base = rel(page_path(lang, ''), '') + 'assets/shorts/'
+    cards = ''.join(
+        f'            <li><a href="{url}" rel="noopener"><img src="{base}{key}.jpg" width="360" height="640" loading="lazy" alt="">'
+        f'<span>{esc(title)}</span></a></li>\n'
+        for (key, url), title in zip(SHORTS, (t1, t2)))
+    return ('        <section class="shorts" aria-labelledby="shorts-h">\n'
+            f'          <h2 id="shorts-h">{esc(h)}</h2>\n'
+            '          <ul>\n' + cards + '          </ul>\n'
+            f'          <p><a href="{YOUTUBE_CHANNEL}" rel="noopener">{esc(more)}</a> · {esc(note)}</p>\n'
+            '        </section>\n\n')
 
 
 def intro_video(lang, d):

@@ -270,7 +270,9 @@ h4 { margin: 1.3rem 0 0.4rem; font-size: 1rem; }
    keeps its width. Centred with equal negative margins (direction-safe). On a
    phone the shorts stay one sideways-scrolling row inside the page. */
 @media (min-width: 64rem) {
-  .media-wide {
+  /* `main` for specificity: `.shorts`/`.intro-video` set `margin` later in
+     this file and would otherwise win. */
+  main .media-wide {
     --media-w: min(62rem, calc(100vw - 2.5rem));
     width: var(--media-w);
     max-width: none;

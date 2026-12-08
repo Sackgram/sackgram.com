@@ -407,7 +407,7 @@ def build_home(lang):
     if lang == 'en':
         # The English home sits at the root; the translations one level down.
         body = body.replace('href="../', 'href="')
-    media = (intro_video(lang, d) + shorts_strip(lang)) if d.get('media', True) else ''
+    media = (intro_video(lang, d) + shorts_strip(lang, d.get('shorts_skip', ()))) if d.get('media', True) else ''
     main = HOME_NOTE.format(lang=lang) + media + '        ' + body.strip() + '\n'
     write_page(lang, '', d['title'], d['description'], 'home', main, hero)
 
@@ -472,13 +472,15 @@ SHORTS_T = {
 }
 
 
-def shorts_strip(lang):
+def shorts_strip(lang, skip=()):
+    # `skip` (2026-12-07, Eric): cards left out of one language's home because
+    # their caption no longer matches that home's copy (en.json "shorts_skip").
     h, t1, t2, more, note = SHORTS_T[lang]
     base = rel(page_path(lang, ''), '') + 'assets/shorts/'
     cards = ''.join(
         f'            <li><a href="{url}" rel="noopener"><img src="{base}{key}.jpg" width="360" height="640" loading="lazy" alt="">'
         f'<span>{esc(title)}</span></a></li>\n'
-        for (key, url), title in zip(SHORTS, (t1, t2) + SHORTS_MORE[lang]))
+        for (key, url), title in zip(SHORTS, (t1, t2) + SHORTS_MORE[lang]) if key not in skip)
     return ('        <section class="shorts" aria-labelledby="shorts-h">\n'
             f'          <h2 id="shorts-h">{esc(h)}</h2>\n'
             '          <ul>\n' + cards + '          </ul>\n'

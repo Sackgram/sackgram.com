@@ -396,11 +396,19 @@ def build_home(lang):
             f'        <div class="hero-text">\n        <h1>{d["hero_h1"].replace("SACKGRAM", "SACK<span class=\"gram\">GRAM</span>", 1)}</h1>\n        <p>{d["hero_p"]}</p>\n        </div>\n'
             + get_app_block(lang, page_path(lang, ''), PLAY_URL) +
             '      </div>\n    </div>\n')
+    # ADDED 2026-12-07 (Eric, new home copy): an optional quiet band between
+    # the hero and the page (the .why style), and `"media": false` leaves the
+    # intro video and the short-video strip out. Only en.json uses either;
+    # every other language builds exactly as before.
+    if d.get('band_html'):
+        hero += ('    <section class="why">\n      <div class="wrap">\n        '
+                 + d['band_html'].strip() + '\n      </div>\n    </section>\n')
     body = d['body_html']
     if lang == 'en':
         # The English home sits at the root; the translations one level down.
         body = body.replace('href="../', 'href="')
-    main = HOME_NOTE.format(lang=lang) + intro_video(lang, d) + shorts_strip(lang) + '        ' + body.strip() + '\n'
+    media = (intro_video(lang, d) + shorts_strip(lang)) if d.get('media', True) else ''
+    main = HOME_NOTE.format(lang=lang) + media + '        ' + body.strip() + '\n'
     write_page(lang, '', d['title'], d['description'], 'home', main, hero)
 
 

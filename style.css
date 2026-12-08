@@ -260,6 +260,10 @@ h4 { margin: 1.3rem 0 0.4rem; font-size: 1rem; }
 .intro-video figcaption { margin-top: 0.7rem; font-size: 0.95rem; color: var(--muted); }
 .intro-video figcaption p { margin: 0 0 0.35rem; }
 .intro-video .video-lang { font-size: 0.85rem; }
+/* ADDED 2026-12-07: the English home's 90-second demo, a portrait YouTube
+   short shown as a local thumbnail + link in the intro video's place. */
+.demo-video > a { display: block; max-width: 16rem; }
+.demo-video img { display: block; width: 100%; height: auto; border-radius: 10px; }
 /* ADDED 2026-11-30: YouTube shorts as local thumbnails + links (no embed). */
 .shorts { margin: 0 0 2.25rem; }
 .shorts ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.9rem; }

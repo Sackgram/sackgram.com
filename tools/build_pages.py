@@ -407,7 +407,12 @@ def build_home(lang):
     if lang == 'en':
         # The English home sits at the root; the translations one level down.
         body = body.replace('href="../', 'href="')
-    media = (intro_video(lang, d) + shorts_strip(lang, d.get('shorts_skip', ()))) if d.get('media', True) else ''
+    # `demo_video` (2026-12-07, Eric): a YouTube video in the intro video's
+    # place, as a local thumbnail plus a plain link (no embed, same reason as
+    # the shorts). Only en.json has one; the old intro video describes the
+    # welcome coupon, which is switched off.
+    first = demo_card(lang, d['demo_video']) if d.get('demo_video') else intro_video(lang, d)
+    media = (first + shorts_strip(lang, d.get('shorts_skip', ()))) if d.get('media', True) else ''
     main = HOME_NOTE.format(lang=lang) + media + '        ' + body.strip() + '\n'
     write_page(lang, '', d['title'], d['description'], 'home', main, hero)
 
@@ -486,6 +491,14 @@ def shorts_strip(lang, skip=()):
             '          <ul>\n' + cards + '          </ul>\n'
             f'          <p><a href="{YOUTUBE_CHANNEL}" rel="noopener">{esc(more)}</a> · {esc(note)}</p>\n'
             '        </section>\n\n')
+
+
+def demo_card(lang, v):
+    img = rel(page_path(lang, ''), '') + v['thumb']
+    return ('        <figure class="intro-video demo-video">\n'
+            f'          <a href="{html.escape(v["url"])}" rel="noopener"><img src="{img}" width="360" height="640" alt=""></a>\n'
+            f'          <figcaption><p><a href="{html.escape(v["url"])}" rel="noopener">{esc(v["caption"])}</a></p></figcaption>\n'
+            '        </figure>\n\n')
 
 
 def intro_video(lang, d):

@@ -411,7 +411,7 @@ def build_home(lang):
     # place, as a local thumbnail plus a plain link (no embed, same reason as
     # the shorts). Only en.json has one; the old intro video describes the
     # welcome coupon, which is switched off.
-    first = demo_card(lang, d['demo_video']) if d.get('demo_video') else intro_video(lang, d)
+    first = demo_card(lang, d['demo_video'], d.get('video_lang_note')) if d.get('demo_video') else intro_video(lang, d)
     media = (first + shorts_strip(lang, d.get('shorts_skip', ()), wide=bool(d.get('demo_video')))) if d.get('media', True) else ''
     main = HOME_NOTE.format(lang=lang) + media + '        ' + body.strip() + '\n'
     write_page(lang, '', d['title'], d['description'], 'home', main, hero)
@@ -441,23 +441,24 @@ SHORTS = [('number', 'https://www.youtube.com/shorts/kEthEoRATiw'),
           ('voice', 'https://www.youtube.com/shorts/Ibu2urjRuF8'),
           ('chain', 'https://www.youtube.com/shorts/BawRICaCQnc')]
 # Five cards (Eric, 2026-11-30): one row of five on a wide screen, a sideways
-# scrolling row on a phone. Chain evaporation is not shipped, so its caption
-# says "coming 2027, patent pending" in every language.
+# scrolling row on a phone. Chain Evaporation is not shipped, so its caption
+# says "coming 2027, patent pending" in every language; the feature name stays
+# English everywhere (2026-12-07, Eric).
 SHORTS_MORE = {
     'en': ('Start a club. Share one link. Everyone\'s in.', 'A few seconds of your voice can be enough to clone it.', 'Words you can take back. Chain Evaporation, coming 2027. Patent pending.'),
-    'ko': ('모임을 만들고, 링크 하나로 모두 함께.', '몇 초의 목소리만으로도 복제될 수 있습니다.', '연쇄 증발 — 2027년 예정, 특허 출원 중'),
-    'de': ('Gruppe gründen, einen Link teilen – alle sind dabei.', 'Schon wenige Sekunden Ihrer Stimme können zum Klonen reichen.', 'Ketten-Verdampfung — kommt 2027, Patent angemeldet'),
-    'es': ('Cree un club. Comparta un enlace. Todos dentro.', 'Unos segundos de su voz pueden bastar para clonarla.', 'Evaporación en cadena — llega en 2027, patente en trámite'),
-    'fr': ('Créez un club. Partagez un lien. Tout le monde est là.', 'Quelques secondes de votre voix peuvent suffire à la cloner.', 'Évaporation en chaîne — en 2027, brevet en cours'),
-    'id': ('Buat klub. Bagikan satu tautan. Semua ikut.', 'Beberapa detik suara Anda bisa cukup untuk mengkloningnya.', 'Penguapan berantai — hadir 2027, paten sedang diajukan'),
-    'it': ('Crei un club. Condivida un link. Tutti dentro.', 'Pochi secondi della sua voce possono bastare per clonarla.', 'Evaporazione a catena — in arrivo nel 2027, brevetto in corso'),
-    'ja': ('クラブを作って、リンクひとつで全員参加。', '数秒の声だけでも、声は複製されることがあります。', '連鎖蒸発 — 2027年予定、特許出願中'),
-    'pt': ('Crie um clube. Compartilhe um link. Todos dentro.', 'Alguns segundos da sua voz podem bastar para cloná-la.', 'Evaporação em cadeia — chega em 2027, patente pendente'),
-    'ru': ('Создайте клуб. Одна ссылка — и все внутри.', 'Нескольких секунд вашего голоса может хватить, чтобы его клонировать.', 'Цепное испарение — в 2027 году, патент заявлен'),
-    'th': ('สร้างคลับ แชร์ลิงก์เดียว ทุกคนเข้าร่วม', 'เสียงของคุณเพียงไม่กี่วินาทีก็อาจพอให้ถูกโคลนได้', 'การระเหยแบบลูกโซ่ — มาในปี 2027 อยู่ระหว่างยื่นจดสิทธิบัตร'),
-    'vi': ('Lập câu lạc bộ. Chia sẻ một liên kết. Mọi người cùng vào.', 'Chỉ vài giây giọng nói cũng có thể đủ để bị nhân bản.', 'Bốc hơi dây chuyền — ra mắt 2027, đang đăng ký sáng chế'),
-    'zh': ('建个俱乐部，分享一个链接，大家都进来。', '短短几秒的声音就可能足以被克隆。', '连锁蒸发 — 2027 年推出，专利申请中'),
-    'ar': ('أنشئ ناديًا. شارك رابطًا واحدًا. والجميع معك.', 'قد تكفي ثوانٍ قليلة من صوتك لاستنساخه.', 'التبخّر المتسلسل — قادم في 2027، براءة اختراع قيد الطلب'),
+    'ko': ('모임을 만들고, 링크 하나로 모두 함께.', '몇 초의 목소리만으로도 복제될 수 있습니다.', '되돌릴 수 있는 말. Chain Evaporation, 2027년 출시 예정. 특허 출원 중.'),
+    'de': ('Gruppe gründen, einen Link teilen – alle sind dabei.', 'Schon wenige Sekunden Ihrer Stimme können zum Klonen reichen.', 'Worte, die Sie zurücknehmen können. Chain Evaporation, kommt 2027. Patent angemeldet.'),
+    'es': ('Cree un club. Comparta un enlace. Todos dentro.', 'Unos segundos de su voz pueden bastar para clonarla.', 'Palabras que puede retirar. Chain Evaporation, llega en 2027. Patente en trámite.'),
+    'fr': ('Créez un club. Partagez un lien. Tout le monde est là.', 'Quelques secondes de votre voix peuvent suffire à la cloner.', 'Des mots que vous pouvez reprendre. Chain Evaporation, en 2027. Brevet en cours.'),
+    'id': ('Buat klub. Bagikan satu tautan. Semua ikut.', 'Beberapa detik suara Anda bisa cukup untuk mengkloningnya.', 'Kata-kata yang bisa Anda tarik kembali. Chain Evaporation, hadir 2027. Paten sedang diajukan.'),
+    'it': ('Crei un club. Condivida un link. Tutti dentro.', 'Pochi secondi della sua voce possono bastare per clonarla.', 'Parole che si possono riprendere. Chain Evaporation, in arrivo nel 2027. Brevetto in corso.'),
+    'ja': ('クラブを作って、リンクひとつで全員参加。', '数秒の声だけでも、声は複製されることがあります。', '取り消せる言葉。Chain Evaporation、2027年公開予定。特許出願中。'),
+    'pt': ('Crie um clube. Compartilhe um link. Todos dentro.', 'Alguns segundos da sua voz podem bastar para cloná-la.', 'Palavras que você pode retirar. Chain Evaporation, chega em 2027. Patente pendente.'),
+    'ru': ('Создайте клуб. Одна ссылка — и все внутри.', 'Нескольких секунд вашего голоса может хватить, чтобы его клонировать.', 'Слова, которые можно забрать назад. Chain Evaporation — в 2027 году. Патент заявлен.'),
+    'th': ('สร้างคลับ แชร์ลิงก์เดียว ทุกคนเข้าร่วม', 'เสียงของคุณเพียงไม่กี่วินาทีก็อาจพอให้ถูกโคลนได้', 'คำพูดที่ถอนคืนได้ Chain Evaporation มาในปี 2027 อยู่ระหว่างยื่นจดสิทธิบัตร'),
+    'vi': ('Lập câu lạc bộ. Chia sẻ một liên kết. Mọi người cùng vào.', 'Chỉ vài giây giọng nói cũng có thể đủ để bị nhân bản.', 'Những lời có thể rút lại. Chain Evaporation, ra mắt năm 2027. Đang chờ cấp bằng sáng chế.'),
+    'zh': ('建个俱乐部，分享一个链接，大家都进来。', '短短几秒的声音就可能足以被克隆。', '可以收回的话。Chain Evaporation，2027 年推出。专利申请中。'),
+    'ar': ('أنشئ ناديًا. شارك رابطًا واحدًا. والجميع معك.', 'قد تكفي ثوانٍ قليلة من صوتك لاستنساخه.', 'كلمات يمكنك استرجاعها. Chain Evaporation، قادمة في 2027. براءة اختراع قيد الطلب.'),
 }
 SHORTS_T = {
     'en': ('Short videos', 'Someone asks for your number. Do this instead.', 'Scammers pretend to be someone you trust.', 'More on our YouTube channel', 'Videos open on YouTube.'),
@@ -494,11 +495,14 @@ def shorts_strip(lang, skip=(), wide=False):
             '        </section>\n\n')
 
 
-def demo_card(lang, v):
+def demo_card(lang, v, note=None):
+    # `note` is the home's video_lang_note ("the video is in English"),
+    # shown under the demo in the 13 other languages (2026-12-07).
     img = rel(page_path(lang, ''), '') + v['thumb']
+    note = f'<p class="video-lang">{esc(note)}</p>' if note else ''
     return ('        <figure class="intro-video demo-video media-wide">\n'
             f'          <a href="{html.escape(v["url"])}" rel="noopener"><img src="{img}" width="360" height="640" alt=""></a>\n'
-            f'          <figcaption><p><a href="{html.escape(v["url"])}" rel="noopener">{esc(v["caption"])}</a></p></figcaption>\n'
+            f'          <figcaption><p><a href="{html.escape(v["url"])}" rel="noopener">{esc(v["caption"])}</a></p>{note}</figcaption>\n'
             '        </figure>\n\n')
 
 

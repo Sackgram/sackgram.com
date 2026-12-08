@@ -396,11 +396,24 @@ def build_home(lang):
             f'        <div class="hero-text">\n        <h1>{d["hero_h1"].replace("SACKGRAM", "SACK<span class=\"gram\">GRAM</span>", 1)}</h1>\n        <p>{d["hero_p"]}</p>\n        </div>\n'
             + get_app_block(lang, page_path(lang, ''), PLAY_URL) +
             '      </div>\n    </div>\n')
+    # ADDED 2026-12-07 (Eric, new home copy): an optional quiet band between
+    # the hero and the page (the .why style), and `"media": false` leaves the
+    # intro video and the short-video strip out. Only en.json uses either;
+    # every other language builds exactly as before.
+    if d.get('band_html'):
+        hero += ('    <section class="why">\n      <div class="wrap">\n        '
+                 + d['band_html'].strip() + '\n      </div>\n    </section>\n')
     body = d['body_html']
     if lang == 'en':
         # The English home sits at the root; the translations one level down.
         body = body.replace('href="../', 'href="')
-    main = HOME_NOTE.format(lang=lang) + intro_video(lang, d) + shorts_strip(lang) + '        ' + body.strip() + '\n'
+    # `demo_video` (2026-12-07, Eric): a YouTube video in the intro video's
+    # place, as a local thumbnail plus a plain link (no embed, same reason as
+    # the shorts). Only en.json has one; the old intro video describes the
+    # welcome coupon, which is switched off.
+    first = demo_card(lang, d['demo_video']) if d.get('demo_video') else intro_video(lang, d)
+    media = (first + shorts_strip(lang, d.get('shorts_skip', ()), wide=bool(d.get('demo_video')))) if d.get('media', True) else ''
+    main = HOME_NOTE.format(lang=lang) + media + '        ' + body.strip() + '\n'
     write_page(lang, '', d['title'], d['description'], 'home', main, hero)
 
 
@@ -431,7 +444,7 @@ SHORTS = [('number', 'https://www.youtube.com/shorts/kEthEoRATiw'),
 # scrolling row on a phone. Chain evaporation is not shipped, so its caption
 # says "coming 2027, patent pending" in every language.
 SHORTS_MORE = {
-    'en': ('Start a club. Share one link. Everyone\'s in.', 'A few seconds of your voice can be enough to clone it.', 'Chain evaporation — coming 2027, patent pending'),
+    'en': ('Start a club. Share one link. Everyone\'s in.', 'A few seconds of your voice can be enough to clone it.', 'Words you can take back. Chain Evaporation, coming 2027. Patent pending.'),
     'ko': ('모임을 만들고, 링크 하나로 모두 함께.', '몇 초의 목소리만으로도 복제될 수 있습니다.', '연쇄 증발 — 2027년 예정, 특허 출원 중'),
     'de': ('Gruppe gründen, einen Link teilen – alle sind dabei.', 'Schon wenige Sekunden Ihrer Stimme können zum Klonen reichen.', 'Ketten-Verdampfung — kommt 2027, Patent angemeldet'),
     'es': ('Cree un club. Comparta un enlace. Todos dentro.', 'Unos segundos de su voz pueden bastar para clonarla.', 'Evaporación en cadena — llega en 2027, patente en trámite'),
@@ -464,18 +477,29 @@ SHORTS_T = {
 }
 
 
-def shorts_strip(lang):
+def shorts_strip(lang, skip=(), wide=False):
+    # `skip` (2026-12-07, Eric): cards left out of one language's home because
+    # their caption no longer matches that home's copy (en.json "shorts_skip").
     h, t1, t2, more, note = SHORTS_T[lang]
     base = rel(page_path(lang, ''), '') + 'assets/shorts/'
     cards = ''.join(
         f'            <li><a href="{url}" rel="noopener"><img src="{base}{key}.jpg" width="360" height="640" loading="lazy" alt="">'
         f'<span>{esc(title)}</span></a></li>\n'
-        for (key, url), title in zip(SHORTS, (t1, t2) + SHORTS_MORE[lang]))
-    return ('        <section class="shorts" aria-labelledby="shorts-h">\n'
+        for (key, url), title in zip(SHORTS, (t1, t2) + SHORTS_MORE[lang]) if key not in skip)
+    cls = 'shorts media-wide' if wide else 'shorts'
+    return (f'        <section class="{cls}" aria-labelledby="shorts-h">\n'
             f'          <h2 id="shorts-h">{esc(h)}</h2>\n'
             '          <ul>\n' + cards + '          </ul>\n'
             f'          <p><a href="{YOUTUBE_CHANNEL}" rel="noopener">{esc(more)}</a> · {esc(note)}</p>\n'
             '        </section>\n\n')
+
+
+def demo_card(lang, v):
+    img = rel(page_path(lang, ''), '') + v['thumb']
+    return ('        <figure class="intro-video demo-video media-wide">\n'
+            f'          <a href="{html.escape(v["url"])}" rel="noopener"><img src="{img}" width="360" height="640" alt=""></a>\n'
+            f'          <figcaption><p><a href="{html.escape(v["url"])}" rel="noopener">{esc(v["caption"])}</a></p></figcaption>\n'
+            '        </figure>\n\n')
 
 
 def intro_video(lang, d):

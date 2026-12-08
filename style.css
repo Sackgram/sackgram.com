@@ -74,6 +74,22 @@ nav a[aria-current="page"] { font-weight: 600; }
 .hero h1 { margin: 0 0 0.75rem; font-size: clamp(1.9rem, 6vw, 2.6rem); line-height: 1.2; }
 .hero p { margin: 0 0 0.85rem; font-size: clamp(1.05rem, 3.2vw, 1.2rem); max-width: 34rem; }
 
+/* The hero's "Watch the 90-second demo" link (2026-12-07): an outlined
+   button in the hero's own ink, so it reads beside the store badges without
+   a second fill colour. 48px tall, like .open-app. */
+.hero .hero-demo {
+  display: inline-block;
+  min-height: 48px;
+  line-height: 46px;
+  padding: 0 1.2rem;
+  border: 2px solid var(--brand-ink);
+  border-radius: 6px;
+  color: var(--brand-ink);
+  font-weight: 650;
+  text-decoration: none;
+}
+.hero .hero-demo:hover { text-decoration: underline; }
+
 /* ---------- get the app (2026-10-09) ---------- */
 /* Beside the title on a computer; under it on a phone. On a phone the QR code
    is hidden — a phone cannot scan its own screen — and the store badges are the
@@ -244,6 +260,25 @@ h4 { margin: 1.3rem 0 0.4rem; font-size: 1rem; }
 .intro-video figcaption { margin-top: 0.7rem; font-size: 0.95rem; color: var(--muted); }
 .intro-video figcaption p { margin: 0 0 0.35rem; }
 .intro-video .video-lang { font-size: 0.85rem; }
+/* ADDED 2026-12-07: the English home's 90-second demo, a portrait YouTube
+   short shown as a local thumbnail + link in the intro video's place. */
+.demo-video > a { display: block; max-width: 16rem; margin-inline: auto; }
+.demo-video img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.demo-video figcaption { text-align: center; }
+/* The English home's video block (2026-12-07, Eric): from 1024px it spreads
+   wider than the text column so the five shorts sit in one row; the text
+   keeps its width. Centred with equal negative margins (direction-safe). On a
+   phone the shorts stay one sideways-scrolling row inside the page. */
+@media (min-width: 64rem) {
+  /* `main` for specificity: `.shorts`/`.intro-video` set `margin` later in
+     this file and would otherwise win. */
+  main .media-wide {
+    --media-w: min(62rem, calc(100vw - 2.5rem));
+    width: var(--media-w);
+    max-width: none;
+    margin-inline: calc((100% - var(--media-w)) / 2);
+  }
+}
 /* ADDED 2026-11-30: YouTube shorts as local thumbnails + links (no embed). */
 .shorts { margin: 0 0 2.25rem; }
 .shorts ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.9rem; }

@@ -262,8 +262,21 @@ h4 { margin: 1.3rem 0 0.4rem; font-size: 1rem; }
 .intro-video .video-lang { font-size: 0.85rem; }
 /* ADDED 2026-12-07: the English home's 90-second demo, a portrait YouTube
    short shown as a local thumbnail + link in the intro video's place. */
-.demo-video > a { display: block; max-width: 16rem; }
+.demo-video > a { display: block; max-width: 16rem; margin-inline: auto; }
 .demo-video img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.demo-video figcaption { text-align: center; }
+/* The English home's video block (2026-12-07, Eric): from 1024px it spreads
+   wider than the text column so the five shorts sit in one row; the text
+   keeps its width. Centred with equal negative margins (direction-safe). On a
+   phone the shorts stay one sideways-scrolling row inside the page. */
+@media (min-width: 64rem) {
+  .media-wide {
+    --media-w: min(62rem, calc(100vw - 2.5rem));
+    width: var(--media-w);
+    max-width: none;
+    margin-inline: calc((100% - var(--media-w)) / 2);
+  }
+}
 /* ADDED 2026-11-30: YouTube shorts as local thumbnails + links (no embed). */
 .shorts { margin: 0 0 2.25rem; }
 .shorts ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.9rem; }

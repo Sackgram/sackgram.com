@@ -412,7 +412,7 @@ def build_home(lang):
     # the shorts). Only en.json has one; the old intro video describes the
     # welcome coupon, which is switched off.
     first = demo_card(lang, d['demo_video']) if d.get('demo_video') else intro_video(lang, d)
-    media = (first + shorts_strip(lang, d.get('shorts_skip', ()))) if d.get('media', True) else ''
+    media = (first + shorts_strip(lang, d.get('shorts_skip', ()), wide=bool(d.get('demo_video')))) if d.get('media', True) else ''
     main = HOME_NOTE.format(lang=lang) + media + '        ' + body.strip() + '\n'
     write_page(lang, '', d['title'], d['description'], 'home', main, hero)
 
@@ -444,7 +444,7 @@ SHORTS = [('number', 'https://www.youtube.com/shorts/kEthEoRATiw'),
 # scrolling row on a phone. Chain evaporation is not shipped, so its caption
 # says "coming 2027, patent pending" in every language.
 SHORTS_MORE = {
-    'en': ('Start a club. Share one link. Everyone\'s in.', 'A few seconds of your voice can be enough to clone it.', 'Chain evaporation — coming 2027, patent pending'),
+    'en': ('Start a club. Share one link. Everyone\'s in.', 'A few seconds of your voice can be enough to clone it.', 'Words you can take back. Chain Evaporation, coming 2027. Patent pending.'),
     'ko': ('모임을 만들고, 링크 하나로 모두 함께.', '몇 초의 목소리만으로도 복제될 수 있습니다.', '연쇄 증발 — 2027년 예정, 특허 출원 중'),
     'de': ('Gruppe gründen, einen Link teilen – alle sind dabei.', 'Schon wenige Sekunden Ihrer Stimme können zum Klonen reichen.', 'Ketten-Verdampfung — kommt 2027, Patent angemeldet'),
     'es': ('Cree un club. Comparta un enlace. Todos dentro.', 'Unos segundos de su voz pueden bastar para clonarla.', 'Evaporación en cadena — llega en 2027, patente en trámite'),
@@ -477,7 +477,7 @@ SHORTS_T = {
 }
 
 
-def shorts_strip(lang, skip=()):
+def shorts_strip(lang, skip=(), wide=False):
     # `skip` (2026-12-07, Eric): cards left out of one language's home because
     # their caption no longer matches that home's copy (en.json "shorts_skip").
     h, t1, t2, more, note = SHORTS_T[lang]
@@ -486,7 +486,8 @@ def shorts_strip(lang, skip=()):
         f'            <li><a href="{url}" rel="noopener"><img src="{base}{key}.jpg" width="360" height="640" loading="lazy" alt="">'
         f'<span>{esc(title)}</span></a></li>\n'
         for (key, url), title in zip(SHORTS, (t1, t2) + SHORTS_MORE[lang]) if key not in skip)
-    return ('        <section class="shorts" aria-labelledby="shorts-h">\n'
+    cls = 'shorts media-wide' if wide else 'shorts'
+    return (f'        <section class="{cls}" aria-labelledby="shorts-h">\n'
             f'          <h2 id="shorts-h">{esc(h)}</h2>\n'
             '          <ul>\n' + cards + '          </ul>\n'
             f'          <p><a href="{YOUTUBE_CHANNEL}" rel="noopener">{esc(more)}</a> · {esc(note)}</p>\n'
@@ -495,7 +496,7 @@ def shorts_strip(lang, skip=()):
 
 def demo_card(lang, v):
     img = rel(page_path(lang, ''), '') + v['thumb']
-    return ('        <figure class="intro-video demo-video">\n'
+    return ('        <figure class="intro-video demo-video media-wide">\n'
             f'          <a href="{html.escape(v["url"])}" rel="noopener"><img src="{img}" width="360" height="640" alt=""></a>\n'
             f'          <figcaption><p><a href="{html.escape(v["url"])}" rel="noopener">{esc(v["caption"])}</a></p></figcaption>\n'
             '        </figure>\n\n')

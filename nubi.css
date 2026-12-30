@@ -20,6 +20,25 @@
   .nb-hero .hero-text { flex: none; }
   .nb-stage { flex: none; width: 100%; max-width: 26rem; margin-inline: auto; }
 }
+/* "Ask NUBI" gathers into "AI" and opens again, as in the app (nubi_ask_mark.dart:
+   the same 5.5 s loop and moments). A and I each sit in a box as wide as the letters
+   between them, so half that box is the way to the middle in any font. */
+.nb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nb-ai { display: inline-block; direction: ltr; white-space: nowrap; }
+.nb-ai-mid { position: relative; display: inline-block; white-space: pre; }
+.nb-ai-a, .nb-ai-i { position: absolute; top: 0; left: 0; width: 100%; }
+.nb-ai-a > span { position: absolute; top: 0; right: 100%; }
+.nb-ai-i > span { position: absolute; top: 0; left: 100%; }
+.nb-ai-room { visibility: hidden; }
+@keyframes nb-ai-a { 0%, 36%, 98%, 100% { transform: none; } 54%, 80% { transform: translateX(50%); } }
+@keyframes nb-ai-i { 0%, 36%, 98%, 100% { transform: none; } 54%, 80% { transform: translateX(-50%); } }
+@keyframes nb-ai-rest { 0%, 36%, 98%, 100% { opacity: 1; } 42%, 92% { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .nb-ai-a { animation: nb-ai-a 5.5s cubic-bezier(.65, 0, .35, 1) infinite; }
+  .nb-ai-i { animation: nb-ai-i 5.5s cubic-bezier(.65, 0, .35, 1) infinite; }
+  .nb-ai-rest { animation: nb-ai-rest 5.5s linear infinite; }
+  .nb-hero:has(.nb-pause:checked) .nb-ai * { animation-play-state: paused; }
+}
 /* The seam: 누비 is quilting, so the sections are sewn together. */
 .nb-seam { border: 0; height: 3px; margin: 3.25rem 0; background: repeating-linear-gradient(90deg, #35B3A3 0 14px, transparent 14px 24px); }
 .nb-home h2 { font-size: clamp(1.5rem, 4.5vw, 1.95rem); line-height: 1.2; letter-spacing: -0.015em; margin: 0 0 1rem; text-wrap: balance; }

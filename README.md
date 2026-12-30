@@ -81,7 +81,8 @@ should be reviewed by counsel in your jurisdiction before launch.
 ## Files
 
 ```
-index.html            Home — the long introduction (English), company name
+nubi.css              Styles of the English home (Ask NUBI) only
+index.html            Home — Ask NUBI (English, since 2026-12-30; text in tools/home/en-page.html), company name
 ko/index.html         Home in Korean — the original of the introduction -> /ko
 <lang>/…               ko de es fr id it ja pt ru th vi zh ar: home, privacy/, terms/,
                       delete-account/ in that language (generated — see
@@ -454,6 +455,7 @@ keeping the order by language code with Arabic last.
 | Page | Source |
 |---|---|
 | Home `/`, `/<lang>/` | `tools/home/<lang>.json`. **ko is the original** (Sackgram-app `docs/website/SACKGRAM-소개문구-초안.docx`, part 2); every other language is its translation and must say the same thing — change ko first. Terms follow each language's app strings (ARB). Cross-review copies for the translations are in Sackgram-app `docs/website/` |
+| English home `/` since 2026-12-30 | `tools/home/en-page.html` + `nubi.css`. Not a translation of ko; the other thirteen keep the earlier home until this one is translated |
 | Privacy, Terms | the app repository's `docs/legal/privacy-en.md`, `terms-en.md`, `review-ko/*-ko.md` and `i18n-drafts/<lang>/*.md`, converted to HTML verbatim — the same text the app ships in `apps/mobile/assets/legal/`. **Edit the Markdown there, never the HTML here** |
 | Delete account (`/<lang>/delete-account/`) | that language's Privacy Policy 7-2, 7-3, 6-8, 6-9, 6-10, 6-1, 6-2 and 6-3, quoted verbatim under the page's own headings |
 | Delete account (English, `/delete-account/`) | hand-written from the English policy's 6-8, 6-9, 6-10, 7-2 and 7-3; the build regenerates only its header and footer. It must change when those paragraphs do |

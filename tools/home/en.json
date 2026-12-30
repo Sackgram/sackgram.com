@@ -1,6 +1,6 @@
 {
  "title": "SACKGRAM — Ask NUBI",
- "description": "SACKGRAM NUBI answers from what the shops you've joined have posted, and checks the forecast for the US city you choose. Your questions are handled only on your phone.",
+ "description": "SACKGRAM NUBI answers from what the shops you've joined have posted, and checks the forecast for the US city you choose.",
  "page_file": "en-page.html",
  "shorts_skip": [
   "chain"

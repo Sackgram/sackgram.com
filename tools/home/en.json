@@ -4,5 +4,13 @@
  "page_file": "en-page.html",
  "shorts_skip": [
   "chain"
- ]
+ ],
+ "one_video": {
+  "url": "https://www.youtube.com/shorts/ASb3kjtPmWc",
+  "thumb": "assets/shorts/nubi-no-calls.jpg",
+  "h": "See how it works",
+  "p": "Nubi doesn't call the shop. It reads what the shop posted.",
+  "link": "Watch the video (36 seconds)",
+  "note": "The shop, the names and the price are examples."
+ }
 }

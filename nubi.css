@@ -6,6 +6,9 @@
 .nb-hero .hero-text > p { font-size: clamp(1.15rem, 2.2vw, 1.4rem); line-height: 1.45; max-width: 27rem; }
 /* outside .get-app the badges start where the text starts */
 .nb-hero .get-app-badges { justify-content: flex-start; margin-top: 1.4rem; }
+/* the English Play badge file has a clear edge of its own; line its ink up with the text */
+.nb-hero .get-app-badge { margin-inline-start: -11.8px; }
+@media (max-width: 40rem), (hover: none) and (pointer: coarse) { .nb-hero .get-app-badge { margin-inline-start: -14.4px; } }
 .nb-stage { flex: 0 0 min(30rem, 46%); }
 .nb-stage svg { display: block; width: 100%; height: auto; }
 .nb-stage .nb-note { margin: 0.5rem 0 0; font-size: 0.82rem; max-width: none; }
@@ -83,6 +86,7 @@
 .st-card h2 { font-size: 1.45rem; margin: 0.1rem 0 0.5rem; }
 .st-card p { margin: 0 0 0.6rem; }
 .st-card p:last-child { margin-bottom: 0; }
+.nb-hero .hero-text .st-signup { margin: 0.9rem 0 0; font-size: 1rem; font-weight: 600; }
 .st-own { color: var(--muted); font-size: 0.95rem; }
 .st-nubi { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.25fr; gap: 1.75rem; align-items: center; background: #D9F5EE; border-color: transparent; color: #1E2A3A; }
 .st-nubi .st-kind { color: #0B5A52; }

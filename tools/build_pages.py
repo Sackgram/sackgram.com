@@ -400,10 +400,11 @@ def build_home(lang):
         badges = re.sub(r' id="[a-z-]+"', '', get_app[i:get_app.index('</div>', i) + 6])
         text = open(os.path.join(ROOT, 'tools/home', d['page_file']), encoding='utf-8').read()
         for key, value in (('badges', badges), ('get_app', get_app),
-                           ('shorts', shorts_strip(lang, d.get('shorts_skip', ()), wide=True).strip())):
+                           ('shorts', (one_video(lang, d['one_video']) if d.get('one_video')
+                                       else shorts_strip(lang, d.get('shorts_skip', ()), wide=True)).strip())):
             text = text.split('<!-- hero -->\n', 1)[-1].replace('{{' + key + '}}', value)
         hero, main = text.split('<!-- main -->\n')
-        write_page(lang, '', d['title'], d['description'], 'home', main, hero, css='nubi.css?v=3')  # raise v when nubi.css changes: browsers keep the old file for a while
+        write_page(lang, '', d['title'], d['description'], 'home', main, hero, css='nubi.css?v=4')  # raise v when nubi.css changes: browsers keep the old file for a while
         return
     # ADDED 2026-10-09 (Eric): the download block sits beside the title and
     # description on every language's home, in the same place.
@@ -507,6 +508,20 @@ def shorts_strip(lang, skip=(), wide=False):
             f'          <h2 id="shorts-h">{esc(h)}</h2>\n'
             '          <ul>\n' + cards + '          </ul>\n'
             f'          <p><a href="{YOUTUBE_CHANNEL}" rel="noopener">{esc(more)}</a> · {esc(note)}</p>\n'
+            '        </section>\n\n')
+
+
+def one_video(lang, v):
+    # ADDED 2026-12-31 (Eric): one video in place of the row of short ones, for
+    # the English home. A picture and a plain link, never an embed (see above).
+    more, note = SHORTS_T[lang][3:]
+    img = rel(page_path(lang, ''), '') + v['thumb']
+    return ('        <section class="nb-video" aria-labelledby="video-h">\n'
+            f'          <a href="{html.escape(v["url"])}" rel="noopener" tabindex="-1" aria-hidden="true"><img src="{img}" width="540" height="960" loading="lazy" alt=""></a>\n'
+            f'          <div><h2 id="video-h">{esc(v["h"])}</h2>\n'
+            f'          <p>{esc(v["p"])}</p>\n'
+            f'          <p><a href="{html.escape(v["url"])}" rel="noopener">{esc(v["link"])}</a></p>\n'
+            f'          <p class="nb-video-note">{esc(v["note"])} <a href="{YOUTUBE_CHANNEL}" rel="noopener">{esc(more)}</a> · {esc(note)}</p></div>\n'
             '        </section>\n\n')
 
 

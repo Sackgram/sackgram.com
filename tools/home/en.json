@@ -1,6 +1,6 @@
 {
- "title": "SACKGRAM — Ask NUBI",
- "description": "SACKGRAM NUBI answers from what the shops you've joined have posted, and checks the forecast for the US city you choose.",
+ "title": "SACKGRAM: your shops, your chats and your AI",
+ "description": "Join a local shop with its QR code, ask Nubi out loud, and message the people you choose with end-to-end encryption. No phone number or email to sign up.",
  "page_file": "en-page.html",
  "shorts_skip": [
   "chain"

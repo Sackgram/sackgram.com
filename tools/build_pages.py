@@ -403,7 +403,7 @@ def build_home(lang):
                            ('shorts', shorts_strip(lang, d.get('shorts_skip', ()), wide=True).strip())):
             text = text.split('<!-- hero -->\n', 1)[-1].replace('{{' + key + '}}', value)
         hero, main = text.split('<!-- main -->\n')
-        write_page(lang, '', d['title'], d['description'], 'home', main, hero, css='nubi.css?v=2')  # raise v when nubi.css changes: browsers keep the old file for a while
+        write_page(lang, '', d['title'], d['description'], 'home', main, hero, css='nubi.css?v=3')  # raise v when nubi.css changes: browsers keep the old file for a while
         return
     # ADDED 2026-10-09 (Eric): the download block sits beside the title and
     # description on every language's home, in the same place.

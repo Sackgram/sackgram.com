@@ -1,0 +1,16 @@
+{
+ "en": ["SACKGRAM · A message that disappears when the sender deletes it", "Tap to read it now. No app or sign-in needed."],
+ "ko": ["SACKGRAM · 보낸 사람이 지우면 사라지는 메시지", "탭하면 바로 보입니다. 앱 설치나 로그인이 필요 없습니다."],
+ "de": ["SACKGRAM · Eine Nachricht, die verschwindet, wenn der Absender sie löscht", "Zum Lesen tippen. Ohne App und ohne Anmeldung."],
+ "es": ["SACKGRAM · Un mensaje que desaparece cuando quien lo envió lo elimina", "Toca para leerlo ahora. Sin instalar la app ni iniciar sesión."],
+ "fr": ["SACKGRAM · Un message qui disparaît quand l’expéditeur le supprime", "Touchez pour le lire. Sans application ni connexion."],
+ "id": ["SACKGRAM · Pesan yang hilang saat pengirim menghapusnya", "Ketuk untuk langsung membaca. Tanpa aplikasi atau login."],
+ "it": ["SACKGRAM · Un messaggio che scompare quando il mittente lo elimina", "Tocca per leggerlo subito. Senza app e senza accesso."],
+ "ja": ["SACKGRAM · 送った人が削除すると消えるメッセージ", "タップするとすぐに読めます。アプリのインストールやログインは不要です。"],
+ "pt": ["SACKGRAM · Uma mensagem que some quando quem enviou a apaga", "Toque para ler agora. Sem instalar o app nem entrar na conta."],
+ "ru": ["SACKGRAM · Сообщение, которое исчезает, когда отправитель его удаляет", "Нажмите, чтобы прочитать. Без приложения и входа."],
+ "th": ["SACKGRAM · ข้อความที่หายไปเมื่อผู้ส่งลบ", "แตะเพื่ออ่านได้ทันที ไม่ต้องติดตั้งแอปหรือเข้าสู่ระบบ"],
+ "vi": ["SACKGRAM · Tin nhắn biến mất khi người gửi xóa", "Chạm để đọc ngay. Không cần cài ứng dụng hay đăng nhập."],
+ "zh": ["SACKGRAM · 发送者删除后就会消失的消息", "点按即可阅读，无需安装应用或登录。"],
+ "ar": ["SACKGRAM · رسالة تختفي عندما يحذفها المرسل", "اضغط لقراءتها الآن. دون تثبيت التطبيق أو تسجيل الدخول."]
+}

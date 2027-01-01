@@ -61,6 +61,12 @@ is the only page on this site that sends a request anywhere, and only this:
 - No sign-in. No analytics. The text cannot be selected (no copy menu); this
   is not protection against a screenshot and must never be described as one.
 
+- **The preview** another app shows for a link is the same for every message:
+  the words in `tools/m/preview.json` and `m/preview.png`. That app may keep it
+  after the message is gone, so nothing about the message may ever be in it.
+  `/m/ko/` and the other language folders are the same page with the preview in
+  that language.
+
 The page is generated (`python3 tools/build_pages.py --m`, strings in
 `tools/m/strings.json`, fourteen languages chosen from the browser, English
 otherwise), and so is its script hash. `node tools/check_m_page.mjs` checks,

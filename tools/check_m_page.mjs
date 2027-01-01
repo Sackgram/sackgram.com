@@ -25,7 +25,17 @@ const url = /var URL_ = ("[^"]*");/.exec(script)[1];
 const connect = /connect-src ([^;]+);/.exec(csp)[1];
 const watchUrl = JSON.parse(/var WATCH_ = ("[^"]*");/.exec(script)[1]);
 ok(connect === (JSON.parse(url) ? `${JSON.parse(url)} ${watchUrl}` : "'none'"), `connect-src is ${connect}`);
-ok(/<title>Message<\/title>/.test(page) && (page.match(/property="og:/g) ?? []).length === 1 && page.includes('og:title" content="Message"') && !page.includes('name="description"'), 'the preview is the word Message and nothing else');
+// The preview: fixed words and one fixed picture in every language, and the
+// fourteen pages are otherwise the same page.
+const previews = JSON.parse(readFileSync(new URL('./m/preview.json', import.meta.url), 'utf8'));
+const strip = (h) => h.replace(/ {4}<meta property="og:(title|description)"[^\n]*\n/g, '').replaceAll('../../', '../');
+ok(Object.keys(previews).length === 14, 'fourteen previews');
+for (const [lang, [title, text]] of Object.entries(previews)) {
+  const h = readFileSync(new URL(`../m/${lang === 'en' ? '' : `${lang}/`}index.html`, import.meta.url), 'utf8');
+  ok(h.includes(`og:title" content="${title}"`) && h.includes(`og:description" content="${text}"`)
+    && h.includes('og:image" content="https://sackgram.com/m/preview.png"') && (h.match(/property="og:/g) ?? []).length === 6
+    && strip(h) === strip(page), `${lang}: preview, and the same page`);
+}
 
 const LID = '0123456789abcdef0123456789abcdef';
 const KEY = 'CwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCws';

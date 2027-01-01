@@ -3,6 +3,7 @@
 
     python3 tools/build_pages.py /path/to/Sackgram-app
     python3 tools/build_pages.py --stores      # only /i/ and /download
+    python3 tools/build_pages.py --m           # only /m/
 
 Writes, for each of en ko de es fr id it ja pt ru th vi zh ar:
   home            /  and  /<lang>/                 from tools/home/<lang>.json
@@ -13,6 +14,7 @@ Writes, for each of en ko de es fr id it ja pt ru th vi zh ar:
                   built from that language's Privacy Policy 6-1~6-3, 6-8~6-10,
                   7-2 and 7-3, quoted verbatim
   invite          /i/  and  /<lang>/i/              from tools/invite/<lang>.json
+  shared message  /m/ (one page, all fourteen)    from tools/m/strings.json
 and adds the language list to the English-only pages (support/, company/,
 404.html).
 
@@ -1089,8 +1091,197 @@ def build_invite(lang, script):
                html_attrs=f' data-invite-page="{d}"')
 
 
+# ---------- /m/ — a message shared from the app as a link (ADDED 2026-12-19) ----------
+#
+# ⚠ THE ONE PAGE ON THIS SITE THAT MAKES A REQUEST, and the README says so.
+# The link is https://sackgram.com/m/#{id}.{key}: both parts after the "#", so
+# neither reaches GitHub Pages. The script sends the id — and only the id — to
+# M_FUNCTION_URL (and M_WATCH_URL), gets back two encrypted strings, and opens them in the
+# browser with the key, which never leaves the page. Every other page keeps
+# connect-src 'none'. With M_FUNCTION_URL empty the page cannot connect
+# anywhere and says it could not reach SACKGRAM.
+M_FUNCTION_URL = 'https://us-central1-sackgram-a5044.cloudfunctions.net/openSharedLink'
+# While the text is on the screen the page waits on this one, which answers
+# when the message is gone (ADDED 2026-12-31). It is sent the id, as above.
+M_WATCH_URL = 'https://us-central1-sackgram-a5044.cloudfunctions.net/watchSharedLink'
+
+
+def m_strings():
+    return json.load(open(os.path.join(ROOT, 'tools/m/strings.json'), encoding='utf-8'))
+
+
+def m_script():
+    texts = json.dumps(m_strings(), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    return (
+        '\n(function () {\n'
+        '  "use strict";\n'
+        f'  var URL_ = {json.dumps(M_FUNCTION_URL)};\n'
+        f'  var WATCH_ = {json.dumps(M_WATCH_URL)};\n'
+        f'  var T = {texts};\n'
+        '  var langs = (navigator.languages || [navigator.language || "en"]).map(function (l) { return String(l).slice(0, 2).toLowerCase(); });\n'
+        '  var lang = "en";\n'
+        '  for (var i = 0; i < langs.length; i++) { if (T[langs[i]]) { lang = langs[i]; break; } }\n'
+        '  var t = T[lang];\n'
+        '  document.documentElement.lang = lang;\n'
+        '  if (lang === "ar") document.documentElement.dir = "rtl";\n'
+        '  document.title = t.title;\n'
+        '  function show(id, text) {\n'
+        '    ["m-opening", "m-message", "m-gone", "m-again", "m-error"].forEach(function (k) { document.getElementById(k).hidden = k !== id; });\n'
+        '    if (text !== undefined) document.getElementById(id === "m-message" ? "m-text" : id).textContent = text;\n'
+        '  }\n'
+        '  document.getElementById("m-about").textContent = t.about;\n'
+        '  document.getElementById("m-home").textContent = t.home;\n'
+        '  document.getElementById("m-gone-h").textContent = t.gone_h;\n'
+        '  document.getElementById("m-gone-p").textContent = t.gone;\n'
+        '  show("m-opening", t.opening);\n'
+        '  function bytes(b64) {\n'
+        '    var s = atob(b64.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((b64.length + 3) % 4));\n'
+        '    var out = new Uint8Array(s.length);\n'
+        '    for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);\n'
+        '    return out;\n'
+        '  }\n'
+        '  // base64(nonce 12 | ciphertext | tag 16), AES-256-GCM, opened to UTF-8.\n'
+        '  function openWith(rawKey, packed) {\n'
+        '    var b = bytes(packed);\n'
+        '    return crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["decrypt"]).then(function (k) {\n'
+        '      return crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, k, b.slice(12));\n'
+        '    }).then(function (plain) { return new TextDecoder().decode(plain); });\n'
+        '  }\n'
+        '  // ⚠ THE BODY IS THE ID AND NOTHING ELSE. The key stays in this page.\n'
+        '  function ask(url, lid, signal) {\n'
+        '    return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },\n'
+        '                        body: JSON.stringify({ lid: lid }), cache: "no-store", credentials: "omit",\n'
+        '                        referrerPolicy: "no-referrer", redirect: "error", signal: signal });\n'
+        '  }\n'
+        '  // Only the newest open() may touch the page: `run` changes on each one, and\n'
+        '  // when the text is taken away.\n'
+        '  var run = 0, stop = null;\n'
+        '  function clear() {\n'
+        '    run++;\n'
+        '    if (stop) { stop.abort(); stop = null; }\n'
+        '    document.getElementById("m-text").textContent = "";\n'
+        '  }\n'
+        '  function end(id, text) { clear(); show(id, text); }\n'
+        '  function open() {\n'
+        '    clear();\n'
+        '    var mine = run;\n'
+        '    var m = /^#([0-9a-f]{32})\\.([A-Za-z0-9_-]{43})$/.exec(location.hash);\n'
+        '    if (!m || !window.crypto || !crypto.subtle) { show("m-error", t.broken); return; }\n'
+        '    var lid = m[1], key = bytes(m[2]);\n'
+        '    if (!URL_) { show("m-error", t.offline); return; }\n'
+        '    show("m-opening", t.opening);\n'
+        '    ask(URL_, lid).then(function (r) {\n'
+        '      if (mine !== run) return null;\n'
+        '      if (r.status === 404) { end("m-gone"); return null; }\n'
+        '      if (!r.ok) throw new Error("status");\n'
+        '      return r.json().then(function (p) {\n'
+        '        if (mine !== run) return null;\n'
+        '        if (p.v !== 1 || p.kind !== "text") { end("m-error", t.broken); return null; }\n'
+        '        return openWith(key, p.wrappedKey).then(function (k64) { return openWith(bytes(k64), p.ct); })\n'
+        '          .then(function (text) {\n'
+        '            if (mine !== run) return;\n'
+        '            show("m-message", text);\n'
+        '            watch(lid, mine, Date.now(), Date.now());\n'
+        '          }, function () { if (mine === run) end("m-error", t.broken); });\n'
+        '      });\n'
+        '    }).catch(function () { if (mine === run) end("m-error", t.offline); });\n'
+        '  }\n'
+        '  // The text stays only while the server says it is still there. One request\n'
+        '  // waits up to a minute and is answered the moment the message is gone. If\n'
+        '  // that one fails, a quick question decides; with no answer to it for GRACE\n'
+        '  // the text is taken away. After LONGEST the page stops waiting, and a tap\n'
+        '  // opens the link again from the start.\n'
+        '  var HOLD = 60000, QUICK = 10000, RETRY = 4000, GRACE = 70000, LONGEST = 600000;\n'
+        '  function still(url, limit, lid, mine, yes, no) {\n'
+        '    var ctl = new AbortController();\n'
+        '    stop = ctl;\n'
+        '    var timer = setTimeout(function () { ctl.abort(); }, limit);\n'
+        '    ask(url, lid, ctl.signal).then(function (r) {\n'
+        '      clearTimeout(timer);\n'
+        '      if (mine !== run) return;\n'
+        '      if (r.status === 404) end("m-gone"); else if (r.ok) yes(); else no();\n'
+        '    }, function () { clearTimeout(timer); if (mine === run) no(); });\n'
+        '  }\n'
+        '  function watch(lid, mine, since, sure) {\n'
+        '    if (Date.now() - since > LONGEST) { end("m-again", t.again); return; }\n'
+        '    still(WATCH_, HOLD, lid, mine, function () { watch(lid, mine, since, Date.now()); },\n'
+        '          function () { later(lid, mine, since, sure); });\n'
+        '  }\n'
+        '  function later(lid, mine, since, sure) {\n'
+        '    if (Date.now() - sure > GRACE) { end("m-again", t.again); return; }\n'
+        '    setTimeout(function () {\n'
+        '      if (mine !== run) return;\n'
+        '      still(URL_, QUICK, lid, mine, function () { watch(lid, mine, since, Date.now()); },\n'
+        '            function () { later(lid, mine, since, sure); });\n'
+        '    }, RETRY + Math.random() * RETRY);\n'
+        '  }\n'
+        '  open();\n'
+        '  document.getElementById("m-again").addEventListener("click", open);\n'
+        '  // Out of sight, the text is not kept; back in sight, the link is asked again.\n'
+        '  document.addEventListener("visibilitychange", function () {\n'
+        '    if (document.visibilityState === "hidden") clear(); else open();\n'
+        '  });\n'
+        '  window.addEventListener("pageshow", function (e) { if (e.persisted) open(); });\n'
+        '  window.addEventListener("pagehide", clear);\n'
+        '  window.addEventListener("hashchange", open);\n'
+        '})();\n')
+
+
+def m_csp(script):
+    import base64, hashlib
+    h = base64.b64encode(hashlib.sha256(script.encode('utf-8')).digest()).decode()
+    connect = f'{M_FUNCTION_URL} {M_WATCH_URL}' if M_FUNCTION_URL else "'none'"
+    return (
+        '    <meta name="robots" content="noindex">\n'
+        "    <!-- ⚠ connect-src names TWO addresses, the functions that answer this page\n"
+        "         (README: \"One page makes a request\"). Nothing else can be fetched;\n"
+        "         the script runs by its SHA-256 only, computed by tools/build_pages.py\n"
+        "         from m_script().. -->\n"
+        '    <meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'self\'; '
+        f"script-src 'sha256-{h}'; img-src 'none'; connect-src {connect}; form-action 'none'; base-uri 'none'\">\n"
+        '    <meta name="referrer" content="no-referrer">\n'
+        '    <meta http-equiv="Cache-Control" content="no-store">\n')
+
+
+def build_m():
+    """/m/ only — one page for every language (the link carries no language;
+    the script picks the reader's from the fourteen, English otherwise)."""
+    script = m_script()
+    en = m_strings()['en']
+    s = ('<!DOCTYPE html>\n<html lang="en">\n  <head>\n    <meta charset="utf-8">\n'
+         + m_csp(script) +
+         '    <meta name="viewport" content="width=device-width, initial-scale=1">\n'
+         f'    <title>{esc(en["title"])}</title>\n'
+         # The preview another app makes of the link: this word and nothing else.
+         f'    <meta property="og:title" content="{esc(en["title"])}">\n'
+         '    <meta name="theme-color" content="#FFA6CA">\n'
+         '    <link rel="stylesheet" href="../style.css">\n'
+         '  </head>\n  <body class="m-page">\n'
+         '    <!-- Generated by tools/build_pages.py (build_m) from tools/m/strings.json. -->\n'
+         '    <header class="site-header">\n      <div class="wrap">\n'
+         '        <a class="brand" href="../">SACK<span>GRAM</span></a>\n'
+         '      </div>\n    </header>\n'
+         '    <main>\n      <div class="wrap">\n'
+         f'        <p id="m-opening" class="lede">{esc(en["opening"])}</p>\n'
+         '        <div id="m-message" class="card" hidden><p id="m-text" class="m-text"></p></div>\n'
+         '        <div id="m-gone" class="card" hidden><h1 id="m-gone-h"></h1><p id="m-gone-p"></p></div>\n'
+         '        <button id="m-again" class="m-again" type="button" hidden></button>\n'
+         '        <p id="m-error" class="lede" hidden></p>\n'
+         '        <noscript><p>This page needs JavaScript to open the message.</p></noscript>\n'
+         '        <p class="m-about"><span id="m-about"></span> <a id="m-home" href="../"></a></p>\n'
+         '      </div>\n    </main>\n'
+         f'    <script>{script}</script>\n'
+         '  </body>\n</html>\n')
+    os.makedirs(os.path.join(ROOT, 'm'), exist_ok=True)
+    with open(os.path.join(ROOT, 'm', 'index.html'), 'w', encoding='utf-8') as f:
+        f.write(s)
+
+
 def main():
     script = invite_script()
+    if sys.argv[1:] == ['--m']:
+        build_m()
+        return
     if sys.argv[1:] == ['--stores']:
         # Only the pages that carry store links (/i/, /download and, since
         # 2026-10-18, the home pages' badges), which need no app repository
@@ -1113,6 +1304,7 @@ def main():
         build_download(lang)
         for channel in DOWNLOAD_CHANNELS:
             build_download(lang, channel)
+    build_m()
     rewrap_english_delete()
     for p in ('support/index.html', 'company/index.html', '404.html'):
         add_list_to_english_only(p)

@@ -291,3 +291,10 @@ h4 { margin: 1.3rem 0 0.4rem; font-size: 1rem; }
 .shorts img { display: block; width: 100%; height: auto; border-radius: 10px; }
 .shorts li span { display: block; margin-top: 0.45rem; font-size: 0.88rem; line-height: 1.35; }
 .shorts > p { margin: 0.9rem 0 0; font-size: 0.95rem; color: var(--muted); }
+/* /m/, a message shared from the app as a link. The text is
+   not selectable (no copy menu); this is not, and is not described as,
+   protection against a screenshot. */
+.m-text { white-space: pre-wrap; overflow-wrap: anywhere; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; font-size: 1.1rem; }
+.m-again { display: block; width: 100%; padding: 1.6rem 1rem; font: inherit; font-size: 1.05rem; color: inherit; background: none; border: 1px solid currentColor; border-radius: 12px; cursor: pointer; }
+.m-again[hidden] { display: none; }
+.m-about { margin-top: 2rem; font-size: 0.95rem; color: var(--muted); }
